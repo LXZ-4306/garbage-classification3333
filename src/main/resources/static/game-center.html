@@ -369,14 +369,29 @@
     <script>
         // 更新用户信息显示
         function updateUserBar() {
-            const username = localStorage.getItem('username');
+            // 同时检查 username 和 userInfo，确保兼容性
+            let username = localStorage.getItem('username');
             const userInfo = localStorage.getItem('userInfo');
             const userAvatar = document.getElementById('userAvatar');
             const userName = document.getElementById('userName');
             const userStatus = document.getElementById('userStatus');
             const userActions = document.getElementById('userActions');
             
-            if (username) {
+            // 如果有 userInfo 但没有 username，从 userInfo 中提取
+            if (userInfo && !username) {
+                try {
+                    const user = JSON.parse(userInfo);
+                    username = user.username;
+                    // 同步保存到 username
+                    if (username) {
+                        localStorage.setItem('username', username);
+                    }
+                } catch (e) {
+                    console.error('解析用户信息失败:', e);
+                }
+            }
+            
+            if (username || userInfo) {
                 // 已登录状态
                 let nickname = username;
                 if (userInfo) {
@@ -411,6 +426,7 @@
             if (confirm('确定要退出登录吗？')) {
                 localStorage.removeItem('username');
                 localStorage.removeItem('userInfo');
+                localStorage.removeItem('userScore');
                 localStorage.removeItem('token');
                 alert('✅ 已退出登录');
                 updateUserBar();
@@ -422,8 +438,9 @@
             updateUserBar();
             
             const username = localStorage.getItem('username');
-            if (username) {
-                console.log('当前用户:', username);
+            const userInfo = localStorage.getItem('userInfo');
+            if (username || userInfo) {
+                console.log('当前用户:', username || JSON.parse(userInfo).username);
                 // 可以在这里加载用户的游戏统计数据
             }
         };

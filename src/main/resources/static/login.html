@@ -152,21 +152,6 @@
             ? 'http://localhost:8081/api'
             : `${window.location.protocol}//${window.location.host}/api`;
         
-        // 检查是否已登录
-        function checkLogin() {
-            const userInfo = localStorage.getItem('userInfo');
-            if (userInfo) {
-                const user = JSON.parse(userInfo);
-                if (user.userId) {
-                    // 已登录，跳转到游戏页面
-                    window.location.href = 'index.html';
-                }
-            }
-        }
-
-        // 页面加载时检查登录状态
-        checkLogin();
-
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
@@ -211,6 +196,9 @@
                         nickname: data.user.nickname,
                         email: data.user.email
                     }));
+                    
+                    // 同时保存 username（用于兼容性）
+                    localStorage.setItem('username', data.user.username);
                     
                     // 保存用户积分信息
                     localStorage.setItem('userScore', JSON.stringify(data.userScore));
