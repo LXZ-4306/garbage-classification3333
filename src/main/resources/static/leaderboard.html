@@ -204,10 +204,6 @@
         <h1>🏆 积分排行榜</h1>
         <p class="subtitle">看看谁是最强的垃圾分类达人</p>
         
-        <div class="auto-refresh enabled" id="autoRefreshStatus">
-            🔄 自动刷新已开启（每5秒更新）<button class="toggle-refresh" onclick="toggleAutoRefresh()">关闭自动刷新</button>
-        </div>
-        
         <div class="tabs">
             <button class="tab active" data-type="total">累计积分</button>
             <button class="tab" data-type="highest">单局最高分</button>
@@ -243,8 +239,6 @@
             ? 'http://localhost:8081/api'
             : `${window.location.protocol}//${window.location.host}/api`;
         let currentUsername = null;
-        let autoRefreshInterval = null;
-        let autoRefreshEnabled = true;
         
         // 获取当前用户名
         function getCurrentUsername() {
@@ -270,40 +264,7 @@
             
             // 初始加载答题排行榜
             loadLeaderboard();
-            
-            // 开启自动刷新（每5秒刷新一次）
-            startAutoRefresh();
         });
-        
-        // 开启自动刷新
-        function startAutoRefresh() {
-            if (autoRefreshInterval) {
-                clearInterval(autoRefreshInterval);
-            }
-            autoRefreshInterval = setInterval(() => {
-                if (autoRefreshEnabled) {
-                    loadLeaderboard();
-                }
-            }, 5000); // 每5秒刷新一次
-        }
-        
-        // 切换自动刷新
-        function toggleAutoRefresh() {
-            autoRefreshEnabled = !autoRefreshEnabled;
-            const statusDiv = document.getElementById('autoRefreshStatus');
-            
-            if (autoRefreshEnabled) {
-                statusDiv.innerHTML = '🔄 自动刷新已开启（每5秒更新）<button class="toggle-refresh" onclick="toggleAutoRefresh()">关闭自动刷新</button>';
-                statusDiv.classList.add('enabled');
-                startAutoRefresh();
-            } else {
-                statusDiv.innerHTML = '⏸️ 自动刷新已关闭<button class="toggle-refresh" onclick="toggleAutoRefresh()">开启自动刷新</button>';
-                statusDiv.classList.remove('enabled');
-                if (autoRefreshInterval) {
-                    clearInterval(autoRefreshInterval);
-                }
-            }
-        }
         
         // 加载排行榜
         async function loadLeaderboard() {

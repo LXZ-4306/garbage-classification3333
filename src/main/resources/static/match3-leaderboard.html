@@ -220,11 +220,6 @@
         <h1>🎯 消消乐排行榜</h1>
         <p class="subtitle">看看谁是消消乐达人！</p>
         
-        <div class="auto-refresh enabled" id="autoRefreshStatus">
-            🔄 自动刷新已开启（每5秒更新）
-            <button class="toggle-refresh" onclick="toggleAutoRefresh()">关闭自动刷新</button>
-        </div>
-        
         <div id="loading" class="loading">加载中...</div>
         <div id="error" class="error" style="display: none;"></div>
         <div id="empty" class="empty" style="display: none;">暂无消消乐游戏记录</div>
@@ -255,8 +250,6 @@
             : `${window.location.protocol}//${window.location.host}/api`;
         
         let currentUserId = null;
-        let autoRefreshInterval = null;
-        let autoRefreshEnabled = true;
         
         // 获取当前用户ID
         function getCurrentUserId() {
@@ -272,36 +265,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             currentUserId = getCurrentUserId();
             loadLeaderboard();
-            startAutoRefresh();
         });
-        
-        // 开启自动刷新
-        function startAutoRefresh() {
-            if (autoRefreshInterval) {
-                clearInterval(autoRefreshInterval);
-            }
-            autoRefreshInterval = setInterval(() => {
-                if (autoRefreshEnabled) {
-                    loadLeaderboard();
-                }
-            }, 5000);
-        }
-        
-        // 切换自动刷新
-        function toggleAutoRefresh() {
-            autoRefreshEnabled = !autoRefreshEnabled;
-            const statusDiv = document.getElementById('autoRefreshStatus');
-            
-            if (autoRefreshEnabled) {
-                statusDiv.classList.remove('disabled');
-                statusDiv.classList.add('enabled');
-                statusDiv.innerHTML = '🔄 自动刷新已开启（每5秒更新）<button class="toggle-refresh" onclick="toggleAutoRefresh()">关闭自动刷新</button>';
-            } else {
-                statusDiv.classList.remove('enabled');
-                statusDiv.classList.add('disabled');
-                statusDiv.innerHTML = '⏸️ 自动刷新已关闭<button class="toggle-refresh" onclick="toggleAutoRefresh()">开启自动刷新</button>';
-            }
-        }
         
         // 加载排行榜
         async function loadLeaderboard() {
