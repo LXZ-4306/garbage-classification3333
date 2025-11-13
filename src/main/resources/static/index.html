@@ -131,6 +131,103 @@
             color: white;
         }
 
+        /* 用户信息栏样式 */
+        .user-bar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .user-status {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-user {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-register {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-register:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-logout {
+            background: #f5f5f5;
+            color: #666;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-logout:hover {
+            background: #ff5252;
+            color: white;
+            border-color: #ff5252;
+        }
+
         .back-button {
             display: block;
             width: 200px;
@@ -162,11 +259,41 @@
             h1 {
                 font-size: 28px;
             }
+
+            .user-bar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .user-info {
+                flex-direction: column;
+            }
+
+            .user-actions {
+                width: 100%;
+                justify-content: center;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
+        <!-- 用户信息栏 -->
+        <div class="user-bar" id="userBar">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">👤</div>
+                <div class="user-details">
+                    <div class="user-name" id="userName">游客</div>
+                    <div class="user-status" id="userStatus">未登录</div>
+                </div>
+            </div>
+            <div class="user-actions" id="userActions">
+                <a href="login.html" class="btn-user btn-login">登录</a>
+                <a href="register.html" class="btn-user btn-register">注册</a>
+            </div>
+        </div>
+
         <h1>🎮 游戏中心</h1>
         <div class="subtitle">选择你喜欢的游戏模式，开始学习垃圾分类知识！</div>
 
@@ -240,8 +367,60 @@
     </div>
 
     <script>
-        // 加载用户统计数据
+        // 更新用户信息显示
+        function updateUserBar() {
+            const username = localStorage.getItem('username');
+            const userInfo = localStorage.getItem('userInfo');
+            const userAvatar = document.getElementById('userAvatar');
+            const userName = document.getElementById('userName');
+            const userStatus = document.getElementById('userStatus');
+            const userActions = document.getElementById('userActions');
+            
+            if (username) {
+                // 已登录状态
+                let nickname = username;
+                if (userInfo) {
+                    try {
+                        const user = JSON.parse(userInfo);
+                        nickname = user.nickname || user.username || username;
+                    } catch (e) {
+                        console.error('解析用户信息失败:', e);
+                    }
+                }
+                
+                userAvatar.textContent = '👨‍🎮';
+                userName.textContent = nickname;
+                userStatus.textContent = '已登录 · 准备开始游戏';
+                userActions.innerHTML = `
+                    <button class="btn-user btn-logout" onclick="logout()">退出登录</button>
+                `;
+            } else {
+                // 未登录状态
+                userAvatar.textContent = '👤';
+                userName.textContent = '游客';
+                userStatus.textContent = '未登录 · 登录后可保存成绩';
+                userActions.innerHTML = `
+                    <a href="login.html" class="btn-user btn-login">登录</a>
+                    <a href="register.html" class="btn-user btn-register">注册</a>
+                `;
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('username');
+                localStorage.removeItem('userInfo');
+                localStorage.removeItem('token');
+                alert('✅ 已退出登录');
+                updateUserBar();
+            }
+        }
+
+        // 页面加载时更新用户信息
         window.onload = function() {
+            updateUserBar();
+            
             const username = localStorage.getItem('username');
             if (username) {
                 console.log('当前用户:', username);
