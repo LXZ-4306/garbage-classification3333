@@ -205,8 +205,8 @@
         <p class="subtitle">看看谁是最强的垃圾分类达人</p>
         
         <div class="tabs">
-            <button class="tab active" data-type="total">累计积分</button>
-            <button class="tab" data-type="highest">单局最高分</button>
+            <button class="tab active" data-type="total">累计总分</button>
+            <button class="tab" data-type="accuracy">正确率排名</button>
         </div>
         
         <div id="loading" class="loading">加载中...</div>
@@ -220,7 +220,7 @@
                     <th>玩家</th>
                     <th>累计总分</th>
                     <th>游戏次数</th>
-                    <th>单局最高</th>
+                    <th>正确率</th>
                 </tr>
             </thead>
             <tbody id="leaderboardBody">
@@ -239,6 +239,7 @@
             ? 'http://localhost:8081/api'
             : `${window.location.protocol}//${window.location.host}/api`;
         let currentUsername = null;
+        let currentType = 'total'; // 当前排行榜类型：total（累计总分）或 accuracy（正确率）
         
         // 获取当前用户名
         function getCurrentUsername() {
@@ -262,6 +263,21 @@
         document.addEventListener('DOMContentLoaded', function() {
             currentUsername = getCurrentUsername();
             
+            // 添加tab切换事件
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // 移除所有active类
+                    tabs.forEach(t => t.classList.remove('active'));
+                    // 添加active类到当前tab
+                    this.classList.add('active');
+                    // 获取排行榜类型
+                    currentType = this.getAttribute('data-type');
+                    // 加载排行榜
+                    loadLeaderboard();
+                });
+            });
+            
             // 初始加载答题排行榜
             loadLeaderboard();
         });
@@ -283,7 +299,7 @@
             
             try {
                 // 使用答题游戏专用的排行榜接口（只显示 game_mode = 1 的记录）
-                const url = `${API_BASE_URL}/game/quiz/leaderboard?limit=100`;
+                const url = `${API_BASE_URL}/game/quiz/leaderboard?limit=100&type=${currentType}`;
                 
                 const response = await fetch(url);
                 
@@ -345,16 +361,17 @@
                     gamesCell.className = 'stats';
                     gamesCell.textContent = record.gameCount || 0;
                     
-                    // 单局最高分
-                    const highScoreCell = document.createElement('td');
-                    highScoreCell.className = 'stats';
-                    highScoreCell.textContent = record.highestScore || 0;
+                    // 正确率
+                    const accuracyCell = document.createElement('td');
+                    accuracyCell.className = 'stats';
+                    const accuracy = record.accuracy || 0;
+                    accuracyCell.textContent = accuracy.toFixed(1) + '%';
                     
                     tr.appendChild(rankCell);
                     tr.appendChild(userCell);
                     tr.appendChild(scoreCell);
                     tr.appendChild(gamesCell);
-                    tr.appendChild(highScoreCell);
+                    tr.appendChild(accuracyCell);
                     
                     tbody.appendChild(tr);
                 });

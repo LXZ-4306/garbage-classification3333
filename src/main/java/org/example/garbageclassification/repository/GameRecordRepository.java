@@ -41,6 +41,7 @@ public interface GameRecordRepository extends JpaRepository<GameRecord, Integer>
 
     // 获取答题游戏排行榜（按用户累计总分排名）
     @Query(value = "SELECT user_id, player_name, SUM(score) as total_score, COUNT(*) as game_count, MAX(score) as highest_score, " +
+                   "SUM(correct_count) as total_correct, SUM(total_count) as total_questions, " +
                    "MAX(game_date) as last_game_date " +
                    "FROM game_record " +
                    "WHERE game_mode = 1 AND user_id IS NOT NULL " +
@@ -48,6 +49,18 @@ public interface GameRecordRepository extends JpaRepository<GameRecord, Integer>
                    "ORDER BY total_score DESC, game_count DESC " +
                    "LIMIT ?1", nativeQuery = true)
     List<Object[]> findQuizLeaderboardByTotalScore(int limit);
+
+    // 获取答题游戏排行榜（按正确率排名）
+    @Query(value = "SELECT user_id, player_name, SUM(score) as total_score, COUNT(*) as game_count, MAX(score) as highest_score, " +
+                   "SUM(correct_count) as total_correct, SUM(total_count) as total_questions, " +
+                   "MAX(game_date) as last_game_date " +
+                   "FROM game_record " +
+                   "WHERE game_mode = 1 AND user_id IS NOT NULL AND total_count > 0 " +
+                   "GROUP BY user_id, player_name " +
+                   "HAVING total_questions > 0 " +
+                   "ORDER BY (total_correct / total_questions) DESC, total_score DESC " +
+                   "LIMIT ?1", nativeQuery = true)
+    List<Object[]> findQuizLeaderboardByAccuracy(int limit);
 
     // 获取消消乐排行榜（按用户累计总分排名）
     @Query(value = "SELECT user_id, player_name, SUM(score) as total_score, COUNT(*) as game_count, MAX(score) as highest_score, " +

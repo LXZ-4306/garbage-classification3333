@@ -350,8 +350,14 @@ public class GameController {
      */
     @GetMapping("/game/quiz/leaderboard")
     public ResponseEntity<List<LeaderboardEntry>> getQuizLeaderboard(
-            @RequestParam(defaultValue = "100") int limit) {
-        List<LeaderboardEntry> leaderboard = scoreService.getQuizLeaderboardByTotalScore(limit);
+            @RequestParam(defaultValue = "100") int limit,
+            @RequestParam(defaultValue = "total") String type) {
+        List<LeaderboardEntry> leaderboard;
+        if ("accuracy".equals(type)) {
+            leaderboard = scoreService.getQuizLeaderboardByAccuracy(limit);
+        } else {
+            leaderboard = scoreService.getQuizLeaderboardByTotalScore(limit);
+        }
         return ResponseEntity.ok(leaderboard);
     }
 

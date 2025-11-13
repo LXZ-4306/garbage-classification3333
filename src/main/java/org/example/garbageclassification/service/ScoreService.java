@@ -140,6 +140,21 @@ public class ScoreService {
      */
     public List<LeaderboardEntry> getQuizLeaderboardByTotalScore(int limit) {
         List<Object[]> results = gameRecordRepository.findQuizLeaderboardByTotalScore(limit);
+        return buildLeaderboardEntries(results);
+    }
+
+    /**
+     * 获取答题游戏排行榜（按正确率排名）
+     */
+    public List<LeaderboardEntry> getQuizLeaderboardByAccuracy(int limit) {
+        List<Object[]> results = gameRecordRepository.findQuizLeaderboardByAccuracy(limit);
+        return buildLeaderboardEntries(results);
+    }
+
+    /**
+     * 构建排行榜条目列表
+     */
+    private List<LeaderboardEntry> buildLeaderboardEntries(List<Object[]> results) {
         List<LeaderboardEntry> leaderboard = new ArrayList<>();
         
         for (Object[] row : results) {
@@ -148,9 +163,12 @@ public class ScoreService {
             Long totalScore = ((Number) row[2]).longValue();
             Long gameCount = ((Number) row[3]).longValue();
             Integer highestScore = (Integer) row[4];
-            Date lastGameDate = (Date) row[5];
+            Long totalCorrect = row[5] != null ? ((Number) row[5]).longValue() : 0L;
+            Long totalQuestions = row[6] != null ? ((Number) row[6]).longValue() : 0L;
+            Date lastGameDate = row[7] != null ? (Date) row[7] : null;
             
-            LeaderboardEntry entry = new LeaderboardEntry(userId, playerName, totalScore, gameCount, highestScore, lastGameDate);
+            LeaderboardEntry entry = new LeaderboardEntry(userId, playerName, totalScore, gameCount, 
+                                                         highestScore, totalCorrect, totalQuestions, lastGameDate);
             leaderboard.add(entry);
         }
         
@@ -172,7 +190,9 @@ public class ScoreService {
             Integer highestScore = (Integer) row[4];
             Date lastGameDate = (Date) row[5];
             
-            LeaderboardEntry entry = new LeaderboardEntry(userId, playerName, totalScore, gameCount, highestScore, lastGameDate);
+            // 消消乐没有正确率，传0
+            LeaderboardEntry entry = new LeaderboardEntry(userId, playerName, totalScore, gameCount, 
+                                                         highestScore, 0L, 0L, lastGameDate);
             leaderboard.add(entry);
         }
         
