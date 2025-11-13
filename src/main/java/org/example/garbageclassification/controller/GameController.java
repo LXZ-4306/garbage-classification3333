@@ -320,30 +320,26 @@ public class GameController {
             String username = (String) gameData.get("username");
             Integer score = gameData.get("score") != null ? 
                 ((Number) gameData.get("score")).intValue() : 0;
+            Integer userId = gameData.get("userId") != null ? 
+                ((Number) gameData.get("userId")).intValue() : 1;
             
             if (username == null || username.isEmpty()) {
                 throw new IllegalArgumentException("用户名不能为空");
             }
 
-            // 创建游戏记录
-            GameRecord gameRecord = new GameRecord();
-            gameRecord.setPlayerName(username);
-            gameRecord.setScore(score);
-            gameRecord.setGameType("match3");
-            gameRecord.setCorrectCount(0); // 消消乐没有正确率概念
-            gameRecord.setTotalQuestions(0);
+            // 保存游戏记录（使用正确的方法签名）
+            GameRecord saved = scoreService.saveGameRecord(
+                username,      // playerName
+                score,         // score
+                0,            // correctCount (消消乐没有正确率)
+                0,            // totalCount
+                2,            // difficulty (游戏模式：2=消消乐)
+                0,            // timeUsed
+                userId        // userId
+            );
             
-            GameRecord saved = scoreService.saveGameRecord(gameRecord);
-            
-            // 更新用户积分
-            UserScore userScore = userScoreService.getOrCreateUserScore(
-                saved.getId().intValue(), username);
-            userScore.setTotalScore(userScore.getTotalScore() + score);
-            userScore.setTotalGames(userScore.getTotalGames() + 1);
-            if (score > userScore.getHighestScore()) {
-                userScore.setHighestScore(score);
-            }
-            userScoreService.saveUserScore(userScore);
+            // 获取更新后的用户积分
+            UserScore userScore = userScoreService.getUserScore(userId);
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
