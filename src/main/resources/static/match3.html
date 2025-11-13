@@ -248,6 +248,32 @@
             min-height: 20px;
         }
 
+        .login-prompt {
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+            border-left: 4px solid #FF9800;
+            padding: 12px 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            color: #E65100;
+            box-shadow: 0 2px 8px rgba(255, 152, 0, 0.2);
+        }
+
+        .login-prompt a {
+            color: #F57C00;
+            font-weight: bold;
+            text-decoration: none;
+            border-bottom: 2px solid #F57C00;
+            padding-bottom: 2px;
+            transition: all 0.3s;
+        }
+
+        .login-prompt a:hover {
+            color: #E65100;
+            border-bottom-color: #E65100;
+        }
+
         .nav-buttons {
             display: flex;
             gap: 10px;
@@ -278,6 +304,9 @@
 <body>
     <div class="game-container">
         <h1>🎮 垃圾分类消消乐</h1>
+        
+        <!-- 登录提示区域 -->
+        <div id="loginPrompt" style="display: none;"></div>
         
         <div class="game-info">
             <div class="info-item">
@@ -680,6 +709,34 @@
 
         // 页面加载时初始化
         window.onload = function() {
+            // 检查用户是否登录
+            const username = localStorage.getItem('username');
+            const loginPrompt = document.getElementById('loginPrompt');
+            
+            if (!username) {
+                // 显示温和的登录提示
+                loginPrompt.className = 'login-prompt';
+                loginPrompt.innerHTML = '💡 提示：<a href="login.html">登录账号</a>后可保存游戏成绩，参与排行榜竞技！（<a href="register.html">还没有账号？点击注册</a>）';
+                loginPrompt.style.display = 'block';
+                
+                // 弹窗提示（可选择性跳转）
+                setTimeout(() => {
+                    const goToLogin = confirm('您还未登录！游戏成绩需要登录后才能保存并参与排行榜。\n\n是否前往登录页面？\n（点击"取消"可继续游玩，但成绩不会被保存）');
+                    if (goToLogin) {
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                }, 500);
+            } else {
+                // 已登录，显示欢迎信息
+                loginPrompt.className = 'login-prompt';
+                loginPrompt.style.background = 'linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%)';
+                loginPrompt.style.borderLeft = '4px solid #4CAF50';
+                loginPrompt.style.color = '#2E7D32';
+                loginPrompt.innerHTML = `✅ 欢迎回来，<strong>${username}</strong>！您的游戏成绩将被自动保存。`;
+                loginPrompt.style.display = 'block';
+            }
+            
             initGame();
         };
     </script>
