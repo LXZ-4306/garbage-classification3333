@@ -38,4 +38,24 @@ public interface GameRecordRepository extends JpaRepository<GameRecord, Integer>
     // 统计用户在特定游戏模式下的游戏次数
     @Query(value = "SELECT COUNT(*) FROM game_record WHERE user_id = ?1 AND game_mode = ?2", nativeQuery = true)
     Integer countByUserIdAndGameMode(Integer userId, int gameMode);
+
+    // 获取答题游戏排行榜（按用户累计总分排名）
+    @Query(value = "SELECT user_id, player_name, SUM(score) as total_score, COUNT(*) as game_count, MAX(score) as highest_score, " +
+                   "MAX(game_date) as last_game_date " +
+                   "FROM game_record " +
+                   "WHERE game_mode = 1 AND user_id IS NOT NULL " +
+                   "GROUP BY user_id, player_name " +
+                   "ORDER BY total_score DESC, game_count DESC " +
+                   "LIMIT ?1", nativeQuery = true)
+    List<Object[]> findQuizLeaderboardByTotalScore(int limit);
+
+    // 获取消消乐排行榜（按用户累计总分排名）
+    @Query(value = "SELECT user_id, player_name, SUM(score) as total_score, COUNT(*) as game_count, MAX(score) as highest_score, " +
+                   "MAX(game_date) as last_game_date " +
+                   "FROM game_record " +
+                   "WHERE game_mode = 2 AND user_id IS NOT NULL " +
+                   "GROUP BY user_id, player_name " +
+                   "ORDER BY total_score DESC, game_count DESC " +
+                   "LIMIT ?1", nativeQuery = true)
+    List<Object[]> findMatch3LeaderboardByTotalScore(int limit);
 }

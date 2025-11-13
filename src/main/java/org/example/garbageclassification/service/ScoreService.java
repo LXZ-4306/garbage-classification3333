@@ -1,12 +1,16 @@
 package org.example.garbageclassification.service;
 
 import org.example.garbageclassification.entity.GameRecord;
+import org.example.garbageclassification.entity.LeaderboardEntry;
 import org.example.garbageclassification.entity.UserScore;
 import org.example.garbageclassification.repository.GameRecordRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Date;
+import java.math.BigInteger;
 
 @Service
 public class ScoreService {
@@ -115,16 +119,64 @@ public class ScoreService {
 
     /**
      * 获取消消乐排行榜（只显示游戏模式为2的记录）
+     * @deprecated 此方法返回单次游戏分数排名，已废弃。请使用 getMatch3LeaderboardByTotalScore
      */
+    @Deprecated
     public List<GameRecord> getMatch3Leaderboard(int limit) {
         return gameRecordRepository.findTopScoresByGameMode(2, limit);
     }
 
     /**
      * 获取答题游戏排行榜（只显示游戏模式为1的记录）
+     * @deprecated 此方法返回单次游戏分数排名，已废弃。请使用 getQuizLeaderboardByTotalScore
      */
+    @Deprecated
     public List<GameRecord> getQuizLeaderboard(int limit) {
         return gameRecordRepository.findTopScoresByGameMode(1, limit);
+    }
+
+    /**
+     * 获取答题游戏排行榜（按用户累计总分排名）
+     */
+    public List<LeaderboardEntry> getQuizLeaderboardByTotalScore(int limit) {
+        List<Object[]> results = gameRecordRepository.findQuizLeaderboardByTotalScore(limit);
+        List<LeaderboardEntry> leaderboard = new ArrayList<>();
+        
+        for (Object[] row : results) {
+            Integer userId = (Integer) row[0];
+            String playerName = (String) row[1];
+            Long totalScore = ((Number) row[2]).longValue();
+            Long gameCount = ((Number) row[3]).longValue();
+            Integer highestScore = (Integer) row[4];
+            Date lastGameDate = (Date) row[5];
+            
+            LeaderboardEntry entry = new LeaderboardEntry(userId, playerName, totalScore, gameCount, highestScore, lastGameDate);
+            leaderboard.add(entry);
+        }
+        
+        return leaderboard;
+    }
+
+    /**
+     * 获取消消乐排行榜（按用户累计总分排名）
+     */
+    public List<LeaderboardEntry> getMatch3LeaderboardByTotalScore(int limit) {
+        List<Object[]> results = gameRecordRepository.findMatch3LeaderboardByTotalScore(limit);
+        List<LeaderboardEntry> leaderboard = new ArrayList<>();
+        
+        for (Object[] row : results) {
+            Integer userId = (Integer) row[0];
+            String playerName = (String) row[1];
+            Long totalScore = ((Number) row[2]).longValue();
+            Long gameCount = ((Number) row[3]).longValue();
+            Integer highestScore = (Integer) row[4];
+            Date lastGameDate = (Date) row[5];
+            
+            LeaderboardEntry entry = new LeaderboardEntry(userId, playerName, totalScore, gameCount, highestScore, lastGameDate);
+            leaderboard.add(entry);
+        }
+        
+        return leaderboard;
     }
 
     /**

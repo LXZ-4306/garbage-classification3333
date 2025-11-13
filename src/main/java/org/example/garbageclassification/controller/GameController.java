@@ -3,6 +3,7 @@ package org.example.garbageclassification.controller;
 import org.example.garbageclassification.entity.Category;
 import org.example.garbageclassification.entity.GarbageItem;
 import org.example.garbageclassification.entity.GameRecord;
+import org.example.garbageclassification.entity.LeaderboardEntry;
 import org.example.garbageclassification.entity.UserScore;
 import org.example.garbageclassification.service.GameService;
 import org.example.garbageclassification.service.ScoreService;
@@ -345,12 +346,22 @@ public class GameController {
     }
 
     /**
-     * 获取答题游戏排行榜（只显示游戏模式为1的记录）
+     * 获取答题游戏排行榜（按用户累计总分排名）
      */
     @GetMapping("/game/quiz/leaderboard")
-    public ResponseEntity<List<GameRecord>> getQuizLeaderboard(
+    public ResponseEntity<List<LeaderboardEntry>> getQuizLeaderboard(
             @RequestParam(defaultValue = "100") int limit) {
-        List<GameRecord> leaderboard = scoreService.getQuizLeaderboard(limit);
+        List<LeaderboardEntry> leaderboard = scoreService.getQuizLeaderboardByTotalScore(limit);
+        return ResponseEntity.ok(leaderboard);
+    }
+
+    /**
+     * 获取消消乐排行榜（按用户累计总分排名）
+     */
+    @GetMapping("/game/match3/leaderboard")
+    public ResponseEntity<List<LeaderboardEntry>> getMatch3Leaderboard(
+            @RequestParam(defaultValue = "100") int limit) {
+        List<LeaderboardEntry> leaderboard = scoreService.getMatch3LeaderboardByTotalScore(limit);
         return ResponseEntity.ok(leaderboard);
     }
 
@@ -410,17 +421,6 @@ public class GameController {
             return ResponseEntity.badRequest().body(response);
         }
     }
-
-    /**
-     * 获取消消乐排行榜（按分数排名）
-     */
-    @GetMapping("/game/match3/leaderboard")
-    public ResponseEntity<List<GameRecord>> getMatch3Leaderboard(
-            @RequestParam(defaultValue = "100") int limit) {
-        List<GameRecord> leaderboard = scoreService.getMatch3Leaderboard(limit);
-        return ResponseEntity.ok(leaderboard);
-    }
-
 
     /**
      * 创建或更新用户积分（用于首次登录或注册）

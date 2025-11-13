@@ -218,9 +218,9 @@
                 <tr>
                     <th class="rank">排名</th>
                     <th>玩家</th>
-                    <th>积分</th>
+                    <th>累计总分</th>
                     <th>游戏次数</th>
-                    <th>正确率</th>
+                    <th>单局最高</th>
                 </tr>
             </thead>
             <tbody id="leaderboardBody">
@@ -335,29 +335,26 @@
                         <span class="user-name">${record.playerName || '玩家' + record.userId}</span>
                     </div>`;
                     
-                    // 积分（答题模式的分数）
+                    // 累计总分
                     const scoreCell = document.createElement('td');
                     scoreCell.className = 'score';
-                    scoreCell.textContent = record.score || 0;
+                    scoreCell.textContent = record.totalScore || 0;
                     
-                    // 游戏次数（这里显示为1，因为是单局记录）
+                    // 游戏次数
                     const gamesCell = document.createElement('td');
                     gamesCell.className = 'stats';
-                    gamesCell.textContent = '1';
+                    gamesCell.textContent = record.gameCount || 0;
                     
-                    // 正确率
-                    const accuracyCell = document.createElement('td');
-                    accuracyCell.className = 'stats';
-                    const accuracy = record.totalCount > 0 
-                        ? ((record.correctCount || 0) / record.totalCount * 100).toFixed(1) 
-                        : 0;
-                    accuracyCell.textContent = accuracy + '%';
+                    // 单局最高分
+                    const highScoreCell = document.createElement('td');
+                    highScoreCell.className = 'stats';
+                    highScoreCell.textContent = record.highestScore || 0;
                     
                     tr.appendChild(rankCell);
                     tr.appendChild(userCell);
                     tr.appendChild(scoreCell);
                     tr.appendChild(gamesCell);
-                    tr.appendChild(accuracyCell);
+                    tr.appendChild(highScoreCell);
                     
                     tbody.appendChild(tr);
                 });

@@ -229,8 +229,9 @@
                 <tr>
                     <th class="rank">排名</th>
                     <th>玩家</th>
-                    <th>得分</th>
-                    <th>游戏时间</th>
+                    <th>累计总分</th>
+                    <th>游戏次数</th>
+                    <th>单局最高</th>
                 </tr>
             </thead>
             <tbody id="leaderboardBody">
@@ -320,20 +321,12 @@
                     rankClass += ' third';
                 }
                 
-                // 格式化日期
-                const date = new Date(record.gameDate);
-                const formattedDate = date.toLocaleString('zh-CN', {
-                    month: '2-digit',
-                    day: '2-digit',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                });
-                
                 tr.innerHTML = `
                     <td class="${rankClass}">${rankHtml}</td>
                     <td class="player-name">${record.playerName}${isCurrentUser ? ' (我)' : ''}</td>
-                    <td class="score">${record.score} 分</td>
-                    <td class="date">${formattedDate}</td>
+                    <td class="score">${record.totalScore || 0} 分</td>
+                    <td class="date">${record.gameCount || 0} 次</td>
+                    <td class="date">${record.highestScore || 0} 分</td>
                 `;
                 
                 tbody.appendChild(tr);
