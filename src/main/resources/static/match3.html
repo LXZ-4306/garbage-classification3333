@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>垃圾分类消消乐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            color: white;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 5px;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .cell.selected {
+            background: #FFD700;
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+
+        .cell.matching {
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        .cell.falling {
+            animation: fall 0.5s ease;
+        }
+
+        @keyframes fall {
+            from {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over.show {
+            display: flex;
+        }
+
+        .game-over-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .game-over h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .final-score {
+            font-size: 48px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .combo-display {
+            position: absolute;
+            top: -30px;
+            right: 0;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            animation: bounce 0.5s ease;
+            display: none;
+        }
+
+        .combo-display.show {
+            display: block;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .category-label {
+            font-size: 10px;
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .hint {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            min-height: 20px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .nav-buttons button {
+            flex: 1;
+        }
+
+        @media (max-width: 600px) {
+            .board {
+                gap: 3px;
+                padding: 5px;
+            }
+
+            .cell {
+                font-size: 20px;
+            }
+
+            .category-label {
+                font-size: 8px;
+                padding: 1px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎮 垃圾分类消消乐</h1>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">分数</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">移动次数</div>
+                <div class="info-value" id="moves">30</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">连击</div>
+                <div class="info-value" id="combo">0</div>
+            </div>
+        </div>
+
+        <div class="hint" id="hint">连接3个或以上相同类型的垃圾即可消除！</div>
+
+        <div class="board" id="board"></div>
+
+        <div class="controls">
+            <button class="btn-primary" onclick="newGame()">新游戏</button>
+            <button class="btn-secondary" onclick="goBack()">返回首页</button>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn-secondary" onclick="window.location.href='leaderboard.html'">排行榜</button>
+            <button class="btn-secondary" onclick="showRules()">游戏规则</button>
+        </div>
+    </div>
+
+    <div class="game-over" id="gameOver">
+        <div class="game-over-content">
+            <h2>🎉 游戏结束</h2>
+            <div class="final-score" id="finalScore">0</div>
+            <p style="color: #666; margin-bottom: 20px;">恭喜你完成了垃圾分类消消乐！</p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="newGame()" style="flex: 1;">再玩一次</button>
+                <button class="btn-secondary" onclick="goBack()" style="flex: 1;">返回首页</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏配置
+        const BOARD_SIZE = 8;
+        const GARBAGE_TYPES = [
+            { emoji: '🍎', name: '厨余', category: 'kitchen', color: '#8BC34A' },
+            { emoji: '📄', name: '可回收', category: 'recyclable', color: '#2196F3' },
+            { emoji: '🔋', name: '有害', category: 'hazardous', color: '#F44336' },
+            { emoji: '🧱', name: '其他', category: 'other', color: '#9E9E9E' },
+            { emoji: '🥤', name: '可回收', category: 'recyclable', color: '#2196F3' },
+            { emoji: '🍌', name: '厨余', category: 'kitchen', color: '#8BC34A' }
+        ];
+
+        // 游戏状态
+        let board = [];
+        let score = 0;
+        let moves = 30;
+        let combo = 0;
+        let selectedCell = null;
+        let isAnimating = false;
+
+        // 初始化游戏
+        function initGame() {
+            board = [];
+            score = 0;
+            moves = 30;
+            combo = 0;
+            selectedCell = null;
+            isAnimating = false;
+            
+            // 创建棋盘
+            for (let i = 0; i < BOARD_SIZE; i++) {
+                board[i] = [];
+                for (let j = 0; j < BOARD_SIZE; j++) {
+                    board[i][j] = getRandomGarbage();
+                }
+            }
+
+            // 确保初始状态没有匹配
+            while (findMatches().length > 0) {
+                for (let i = 0; i < BOARD_SIZE; i++) {
+                    for (let j = 0; j < BOARD_SIZE; j++) {
+                        board[i][j] = getRandomGarbage();
+                    }
+                }
+            }
+
+            renderBoard();
+            updateScore();
+        }
+
+        // 获取随机垃圾类型
+        function getRandomGarbage() {
+            return GARBAGE_TYPES[Math.floor(Math.random() * GARBAGE_TYPES.length)];
+        }
+
+        // 渲染棋盘
+        function renderBoard() {
+            const boardElement = document.getElementById('board');
+            boardElement.innerHTML = '';
+
+            for (let i = 0; i < BOARD_SIZE; i++) {
+                for (let j = 0; j < BOARD_SIZE; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.innerHTML = board[i][j].emoji;
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    cell.onclick = () => selectCell(i, j);
+                    
+                    // 添加类别标签
+                    const label = document.createElement('div');
+                    label.className = 'category-label';
+                    label.textContent = board[i][j].name;
+                    label.style.background = board[i][j].color;
+                    cell.appendChild(label);
+                    
+                    boardElement.appendChild(cell);
+                }
+            }
+        }
+
+        // 选择格子
+        function selectCell(row, col) {
+            if (isAnimating || moves <= 0) return;
+
+            const cells = document.querySelectorAll('.cell');
+            
+            if (selectedCell === null) {
+                // 第一次选择
+                selectedCell = { row, col };
+                cells[row * BOARD_SIZE + col].classList.add('selected');
+            } else {
+                // 第二次选择
+                const prevCell = cells[selectedCell.row * BOARD_SIZE + selectedCell.col];
+                prevCell.classList.remove('selected');
+
+                // 检查是否相邻
+                if (isAdjacent(selectedCell.row, selectedCell.col, row, col)) {
+                    // 交换
+                    swapCells(selectedCell.row, selectedCell.col, row, col);
+                } else {
+                    // 重新选择
+                    selectedCell = { row, col };
+                    cells[row * BOARD_SIZE + col].classList.add('selected');
+                }
+            }
+        }
+
+        // 检查是否相邻
+        function isAdjacent(row1, col1, row2, col2) {
+            return (Math.abs(row1 - row2) === 1 && col1 === col2) ||
+                   (Math.abs(col1 - col2) === 1 && row1 === row2);
+        }
+
+        // 交换格子
+        function swapCells(row1, col1, row2, col2) {
+            isAnimating = true;
+            
+            // 交换数据
+            [board[row1][col1], board[row2][col2]] = [board[row2][col2], board[row1][col1]];
+            renderBoard();
+
+            setTimeout(() => {
+                const matches = findMatches();
+                
+                if (matches.length > 0) {
+                    // 有匹配，消除并减少移动次数
+                    moves--;
+                    processMatches();
+                } else {
+                    // 没有匹配，交换回去
+                    [board[row1][col1], board[row2][col2]] = [board[row2][col2], board[row1][col1]];
+                    renderBoard();
+                    combo = 0;
+                    updateScore();
+                    document.getElementById('hint').textContent = '没有形成消除，请重试！';
+                    setTimeout(() => {
+                        document.getElementById('hint').textContent = '连接3个或以上相同类型的垃圾即可消除！';
+                    }, 2000);
+                }
+                
+                selectedCell = null;
+                isAnimating = false;
+            }, 300);
+        }
+
+        // 查找匹配
+        function findMatches() {
+            const matches = [];
+
+            // 横向查找
+            for (let i = 0; i < BOARD_SIZE; i++) {
+                for (let j = 0; j < BOARD_SIZE - 2; j++) {
+                    if (board[i][j].category === board[i][j + 1].category &&
+                        board[i][j].category === board[i][j + 2].category) {
+                        const match = [{ row: i, col: j }, { row: i, col: j + 1 }, { row: i, col: j + 2 }];
+                        
+                        // 扩展匹配
+                        let k = j + 3;
+                        while (k < BOARD_SIZE && board[i][k].category === board[i][j].category) {
+                            match.push({ row: i, col: k });
+                            k++;
+                        }
+                        
+                        matches.push(match);
+                        j = k - 1;
+                    }
+                }
+            }
+
+            // 纵向查找
+            for (let j = 0; j < BOARD_SIZE; j++) {
+                for (let i = 0; i < BOARD_SIZE - 2; i++) {
+                    if (board[i][j].category === board[i + 1][j].category &&
+                        board[i][j].category === board[i + 2][j].category) {
+                        const match = [{ row: i, col: j }, { row: i + 1, col: j }, { row: i + 2, col: j }];
+                        
+                        // 扩展匹配
+                        let k = i + 3;
+                        while (k < BOARD_SIZE && board[k][j].category === board[i][j].category) {
+                            match.push({ row: k, col: j });
+                            k++;
+                        }
+                        
+                        matches.push(match);
+                        i = k - 1;
+                    }
+                }
+            }
+
+            return matches;
+        }
+
+        // 处理匹配
+        function processMatches() {
+            const matches = findMatches();
+            
+            if (matches.length === 0) {
+                combo = 0;
+                updateScore();
+                checkGameOver();
+                return;
+            }
+
+            // 增加连击
+            combo++;
+            
+            // 标记匹配的格子
+            const cells = document.querySelectorAll('.cell');
+            const matchedCells = new Set();
+            
+            matches.forEach(match => {
+                match.forEach(({ row, col }) => {
+                    matchedCells.add(row * BOARD_SIZE + col);
+                });
+            });
+
+            matchedCells.forEach(index => {
+                cells[index].classList.add('matching');
+            });
+
+            // 计算分数
+            let matchScore = 0;
+            matches.forEach(match => {
+                matchScore += match.length * 10 * combo;
+            });
+            score += matchScore;
+
+            // 显示提示
+            document.getElementById('hint').textContent = `消除了 ${matchedCells.size} 个垃圾！+${matchScore} 分`;
+
+            setTimeout(() => {
+                // 移除匹配的格子
+                matchedCells.forEach(index => {
+                    const row = Math.floor(index / BOARD_SIZE);
+                    const col = index % BOARD_SIZE;
+                    board[row][col] = null;
+                });
+
+                // 下落
+                dropCells();
+                
+                // 填充新格子
+                fillBoard();
+                
+                renderBoard();
+                updateScore();
+
+                // 继续检查匹配
+                setTimeout(() => {
+                    processMatches();
+                }, 500);
+            }, 500);
+        }
+
+        // 格子下落
+        function dropCells() {
+            for (let j = 0; j < BOARD_SIZE; j++) {
+                let emptyRow = BOARD_SIZE - 1;
+                for (let i = BOARD_SIZE - 1; i >= 0; i--) {
+                    if (board[i][j] !== null) {
+                        if (i !== emptyRow) {
+                            board[emptyRow][j] = board[i][j];
+                            board[i][j] = null;
+                        }
+                        emptyRow--;
+                    }
+                }
+            }
+        }
+
+        // 填充棋盘
+        function fillBoard() {
+            for (let i = 0; i < BOARD_SIZE; i++) {
+                for (let j = 0; j < BOARD_SIZE; j++) {
+                    if (board[i][j] === null) {
+                        board[i][j] = getRandomGarbage();
+                    }
+                }
+            }
+        }
+
+        // 更新分数显示
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('moves').textContent = moves;
+            document.getElementById('combo').textContent = combo;
+        }
+
+        // 检查游戏结束
+        function checkGameOver() {
+            if (moves <= 0) {
+                setTimeout(() => {
+                    showGameOver();
+                }, 500);
+            }
+        }
+
+        // 显示游戏结束
+        function showGameOver() {
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('gameOver').classList.add('show');
+            
+            // 保存分数到本地存储
+            const username = localStorage.getItem('username');
+            if (username) {
+                saveScore(username, score);
+            }
+        }
+
+        // 保存分数
+        function saveScore(username, score) {
+            // 调用后端API保存分数
+            fetch('/api/game/match3/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    username: username,
+                    score: score,
+                    gameType: 'match3'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('分数保存成功:', data);
+                }
+            })
+            .catch(error => {
+                console.log('保存分数失败:', error);
+            });
+        }
+
+        // 新游戏
+        function newGame() {
+            document.getElementById('gameOver').classList.remove('show');
+            initGame();
+        }
+
+        // 返回首页
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        // 显示规则
+        function showRules() {
+            alert('游戏规则：\n\n' +
+                  '1. 点击相邻的两个格子进行交换\n' +
+                  '2. 连接3个或以上相同类型的垃圾即可消除\n' +
+                  '3. 连续消除可获得连击加成\n' +
+                  '4. 每次交换消耗1次移动机会\n' +
+                  '5. 移动次数用完后游戏结束\n' +
+                  '6. 尽可能获得更高的分数吧！');
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            initGame();
+        };
+    </script>
+</body>
+</html>

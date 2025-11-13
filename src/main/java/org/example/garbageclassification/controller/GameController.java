@@ -311,6 +311,55 @@ public class GameController {
     }
 
     /**
+     * 提交消消乐游戏分数
+     */
+    @PostMapping("/game/match3/submit")
+    public ResponseEntity<Map<String, Object>> submitMatch3Score(
+            @RequestBody Map<String, Object> gameData) {
+        try {
+            String username = (String) gameData.get("username");
+            Integer score = gameData.get("score") != null ? 
+                ((Number) gameData.get("score")).intValue() : 0;
+            
+            if (username == null || username.isEmpty()) {
+                throw new IllegalArgumentException("用户名不能为空");
+            }
+
+            // 创建游戏记录
+            GameRecord gameRecord = new GameRecord();
+            gameRecord.setPlayerName(username);
+            gameRecord.setScore(score);
+            gameRecord.setGameType("match3");
+            gameRecord.setCorrectCount(0); // 消消乐没有正确率概念
+            gameRecord.setTotalQuestions(0);
+            
+            GameRecord saved = scoreService.saveGameRecord(gameRecord);
+            
+            // 更新用户积分
+            UserScore userScore = userScoreService.getOrCreateUserScore(
+                saved.getId().intValue(), username);
+            userScore.setTotalScore(userScore.getTotalScore() + score);
+            userScore.setTotalGames(userScore.getTotalGames() + 1);
+            if (score > userScore.getHighestScore()) {
+                userScore.setHighestScore(score);
+            }
+            userScoreService.saveUserScore(userScore);
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "消消乐分数提交成功");
+            response.put("gameRecord", saved);
+            response.put("userScore", userScore);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "提交失败: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    /**
      * 创建或更新用户积分（用于首次登录或注册）
      */
     @PostMapping("/user/score")
