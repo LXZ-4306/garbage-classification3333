@@ -356,6 +356,17 @@ public class GameController {
     }
 
     /**
+     * 获取消消乐排行榜（按分数排名）
+     */
+    @GetMapping("/game/match3/leaderboard")
+    public ResponseEntity<List<GameRecord>> getMatch3Leaderboard(
+            @RequestParam(defaultValue = "100") int limit) {
+        List<GameRecord> leaderboard = scoreService.getMatch3Leaderboard(limit);
+        return ResponseEntity.ok(leaderboard);
+    }
+
+
+    /**
      * 创建或更新用户积分（用于首次登录或注册）
      */
     @PostMapping("/user/score")

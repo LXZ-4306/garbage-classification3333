@@ -19,6 +19,10 @@ public interface GameRecordRepository extends JpaRepository<GameRecord, Integer>
     @Query(value = "SELECT * FROM game_record ORDER BY score DESC, game_date DESC LIMIT ?1", nativeQuery = true)
     List<GameRecord> findTopScores(int limit);
 
+    // 获取消消乐排行榜（只显示游戏模式为2的记录）
+    @Query(value = "SELECT * FROM game_record WHERE game_mode = ?1 ORDER BY score DESC, game_date DESC LIMIT ?2", nativeQuery = true)
+    List<GameRecord> findTopScoresByGameMode(int gameMode, int limit);
+
     // 获取今日最佳成绩
     @Query("SELECT gr FROM GameRecord gr WHERE DATE(gr.gameDate) = CURRENT_DATE ORDER BY gr.score DESC")
     List<GameRecord> findTodayBestScores();

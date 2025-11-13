@@ -95,6 +95,13 @@ public class ScoreService {
     }
 
     /**
+     * 获取消消乐排行榜（只显示游戏模式为2的记录）
+     */
+    public List<GameRecord> getMatch3Leaderboard(int limit) {
+        return gameRecordRepository.findTopScoresByGameMode(2, limit);
+    }
+
+    /**
      * 获取玩家历史记录
      */
     public List<GameRecord> getPlayerHistory(String playerName) {
