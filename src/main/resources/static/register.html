@@ -140,6 +140,7 @@
             <div class="form-group">
                 <label for="nickname">昵称</label>
                 <input type="text" id="nickname" name="nickname" placeholder="请输入昵称（可选）">
+                <div class="error-message" id="nicknameError"></div>
             </div>
             
             <div class="form-group">
@@ -147,7 +148,7 @@
                 <input type="email" id="email" name="email" placeholder="请输入邮箱（可选）">
             </div>
             
-            <button type="submit" class="btn">注册</button>
+            <button type="submit" class="btn" id="registerBtn">注册</button>
         </form>
         
         <div class="error-message" id="generalError"></div>
@@ -183,6 +184,7 @@
         // 页面加载时检查登录状态
         checkLogin();
 
+        const registerBtn = document.getElementById('registerBtn');
         document.getElementById('registerForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
@@ -193,12 +195,8 @@
             const email = document.getElementById('email').value.trim();
             
             // 清除之前的错误信息
-            document.getElementById('usernameError').classList.remove('show');
-            document.getElementById('passwordError').classList.remove('show');
-            document.getElementById('confirmPasswordError').classList.remove('show');
-            document.getElementById('generalError').classList.remove('show');
-            document.getElementById('successMessage').classList.remove('show');
-            
+            hideAllErrors();
+
             // 验证必填字段
             if (!username) {
                 showError('usernameError', '请输入用户名');
@@ -221,6 +219,7 @@
             }
             
             try {
+                setLoading(true);
                 const response = await fetch(`${API_BASE_URL}/auth/register`, {
                     method: 'POST',
                     headers: {
@@ -257,20 +256,57 @@
                         window.location.href = 'index.html';
                     }, 1000);
                 } else {
-                    showError('generalError', data.message || '注册失败');
+                    handleRegisterError(data.message || '注册失败');
                 }
             } catch (error) {
-                showError('generalError', '网络错误，请稍后重试');
+                handleRegisterError('网络错误，请稍后重试');
                 console.error('Register error:', error);
+            } finally {
+                setLoading(false);
             }
         });
-        
+
+        function hideAllErrors() {
+            ['usernameError','passwordError','confirmPasswordError','nicknameError','generalError'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.remove('show');
+                    el.textContent = '';
+                }
+            });
+            document.getElementById('successMessage').classList.remove('show');
+        }
+
+        function handleRegisterError(message) {
+            // 根据后端返回的信息，定位到具体字段
+            if (typeof message === 'string') {
+                if (message.includes('用户名')) {
+                    showError('usernameError', message);
+                    return;
+                }
+                if (message.includes('昵称')) {
+                    showError('nicknameError', message);
+                    return;
+                }
+                if (message.includes('邮箱')) {
+                    showError('generalError', message);
+                    return;
+                }
+            }
+            showError('generalError', message || '注册失败');
+        }
+
         function showError(elementId, message) {
             const errorElement = document.getElementById(elementId);
             errorElement.textContent = message;
             errorElement.classList.add('show');
         }
+
+        function setLoading(loading) {
+            if (!registerBtn) return;
+            registerBtn.disabled = loading;
+            registerBtn.textContent = loading ? '注册中...' : '注册';
+        }
     </script>
 </body>
 </html>
-

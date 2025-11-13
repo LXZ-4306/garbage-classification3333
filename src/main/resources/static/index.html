@@ -485,7 +485,7 @@
         }
     }
 
-    // 退出登录
+    // 退出登录（清理后强制跳转到注册页）
     function logout() {
         if (confirm('确定要退出登录吗？')) {
             localStorage.removeItem('userInfo');
@@ -493,8 +493,8 @@
             currentUser = null;
             userId = 1;
             playerName = "玩家1";
-            updateUserBar(false);
-            loadUserScore(); // 重新加载积分（会显示为空或默认值）
+            // 立即跳转，避免在未登录状态继续留在游戏页面
+            window.location.replace('register.html');
         }
     }
 

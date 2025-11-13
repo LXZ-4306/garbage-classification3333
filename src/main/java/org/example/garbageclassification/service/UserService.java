@@ -57,12 +57,20 @@ public class UserService {
             throw new IllegalArgumentException("邮箱已被使用");
         }
 
+        // 设置默认昵称
+        String finalNickname = (nickname != null && !nickname.isEmpty()) ? nickname : username;
+
+        // 检查昵称是否已存在
+        if (userRepository.existsByNickname(finalNickname)) {
+            throw new IllegalArgumentException("昵称已存在，请更换昵称");
+        }
+
         // 创建新用户
         User user = new User();
         user.setUsername(username);
         user.setPassword(hashPassword(password)); // 密码加密
         user.setEmail(email);
-        user.setNickname(nickname != null && !nickname.isEmpty() ? nickname : username);
+        user.setNickname(finalNickname);
 
         User savedUser = userRepository.save(user);
 
@@ -118,6 +126,11 @@ public class UserService {
 
         User user = userOpt.get();
         if (nickname != null && !nickname.isEmpty()) {
+            // 检查昵称是否被其他用户占用
+            Optional<User> nicknameUser = userRepository.findByNickname(nickname);
+            if (nicknameUser.isPresent() && !nicknameUser.get().getUserId().equals(userId)) {
+                throw new IllegalArgumentException("昵称已存在，请更换昵称");
+            }
             user.setNickname(nickname);
             // 同时更新用户积分记录中的玩家名称
             UserScore userScore = userScoreService.getUserScore(userId);
@@ -158,4 +171,3 @@ public class UserService {
         return true;
     }
 }
-

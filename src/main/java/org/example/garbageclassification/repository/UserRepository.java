@@ -27,5 +27,14 @@ public interface UserRepository extends JpaRepository<User, Integer> {
      * 检查邮箱是否存在
      */
     boolean existsByEmail(String email);
-}
 
+    /**
+     * 根据昵称查找用户
+     */
+    Optional<User> findByNickname(String nickname);
+
+    /**
+     * 检查昵称是否存在
+     */
+    boolean existsByNickname(String nickname);
+}
