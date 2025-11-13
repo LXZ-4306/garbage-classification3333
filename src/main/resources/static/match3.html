@@ -917,6 +917,21 @@
 
         // 保存分数
         function saveScore(username, score) {
+            // 获取用户信息
+            const userInfo = localStorage.getItem('userInfo');
+            let userId = 1; // 默认用户ID
+            
+            if (userInfo) {
+                try {
+                    const user = JSON.parse(userInfo);
+                    userId = user.userId || user.id || 1;
+                } catch (e) {
+                    console.error('解析用户信息失败:', e);
+                }
+            }
+            
+            console.log('正在提交消消乐分数:', { username, score, userId });
+            
             // 调用后端API保存分数
             fetch('/api/game/match3/submit', {
                 method: 'POST',
@@ -926,17 +941,23 @@
                 body: JSON.stringify({
                     username: username,
                     score: score,
+                    userId: userId,
                     gameType: 'match3'
                 })
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    console.log('分数保存成功:', data);
+                    console.log('✅ 分数保存成功:', data);
+                    alert('🎉 恭喜！您的成绩已保存到排行榜！\n分数：' + score + ' 分');
+                } else {
+                    console.error('❌ 分数保存失败:', data.message);
+                    alert('分数保存失败：' + (data.message || '未知错误'));
                 }
             })
             .catch(error => {
-                console.log('保存分数失败:', error);
+                console.error('❌ 保存分数失败:', error);
+                alert('分数保存失败：' + error.message);
             });
         }
 

@@ -327,16 +327,19 @@ public class GameController {
                 throw new IllegalArgumentException("用户名不能为空");
             }
 
-            // 保存游戏记录（使用正确的方法签名）
-            GameRecord saved = scoreService.saveGameRecord(
-                username,      // playerName
-                score,         // score
-                0,            // correctCount (消消乐没有正确率)
-                0,            // totalCount
-                2,            // difficulty (游戏模式：2=消消乐)
-                0,            // timeUsed
-                userId        // userId
-            );
+            // 创建游戏记录
+            GameRecord record = new GameRecord();
+            record.setPlayerName(username);
+            record.setScore(score);
+            record.setCorrectCount(0);      // 消消乐没有正确率
+            record.setTotalCount(0);        // 消消乐没有题目数
+            record.setDifficulty(1);        // 难度默认为1
+            record.setTimeUsed(0);          // 消消乐没有计时
+            record.setUserId(userId);
+            record.setGameMode(2);          // 重要：设置游戏模式为2（消消乐）
+            
+            // 保存游戏记录
+            GameRecord saved = scoreService.saveMatch3Record(record);
             
             // 获取更新后的用户积分
             UserScore userScore = userScoreService.getUserScore(userId);

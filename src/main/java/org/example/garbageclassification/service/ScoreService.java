@@ -95,6 +95,32 @@ public class ScoreService {
     }
 
     /**
+     * 保存消消乐游戏记录（专用方法）
+     */
+    @Transactional
+    public GameRecord saveMatch3Record(GameRecord record) {
+        // 确保游戏模式设置为2（消消乐）
+        record.setGameMode(2);
+        
+        // 保存游戏记录
+        GameRecord savedRecord = gameRecordRepository.save(record);
+        
+        // 更新用户积分
+        if (record.getUserId() != null) {
+            userScoreService.addScore(
+                record.getUserId(), 
+                record.getScore(), 
+                0,  // 消消乐没有正确题数
+                0,  // 消消乐没有总题数
+                record.getScore()  // 消消乐的分数就是奖励分数
+            );
+            System.out.println("✅ 消消乐：已保存游戏记录并更新用户 " + record.getUserId() + " 的积分，分数: " + record.getScore());
+        }
+        
+        return savedRecord;
+    }
+
+    /**
      * 获取消消乐排行榜（只显示游戏模式为2的记录）
      */
     public List<GameRecord> getMatch3Leaderboard(int limit) {
