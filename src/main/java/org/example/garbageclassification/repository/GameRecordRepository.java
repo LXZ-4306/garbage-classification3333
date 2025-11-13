@@ -26,4 +26,16 @@ public interface GameRecordRepository extends JpaRepository<GameRecord, Integer>
     // 获取今日最佳成绩
     @Query("SELECT gr FROM GameRecord gr WHERE DATE(gr.gameDate) = CURRENT_DATE ORDER BY gr.score DESC")
     List<GameRecord> findTodayBestScores();
+
+    // 根据用户ID和游戏模式查询记录
+    @Query(value = "SELECT * FROM game_record WHERE user_id = ?1 AND game_mode = ?2 ORDER BY game_date DESC", nativeQuery = true)
+    List<GameRecord> findByUserIdAndGameMode(Integer userId, int gameMode);
+
+    // 获取用户在特定游戏模式下的最高分
+    @Query(value = "SELECT MAX(score) FROM game_record WHERE user_id = ?1 AND game_mode = ?2", nativeQuery = true)
+    Integer findMaxScoreByUserIdAndGameMode(Integer userId, int gameMode);
+
+    // 统计用户在特定游戏模式下的游戏次数
+    @Query(value = "SELECT COUNT(*) FROM game_record WHERE user_id = ?1 AND game_mode = ?2", nativeQuery = true)
+    Integer countByUserIdAndGameMode(Integer userId, int gameMode);
 }

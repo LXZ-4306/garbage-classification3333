@@ -256,6 +256,11 @@ public class GameController {
     /**
      * 获取用户积分信息
      */
+    /**
+     * 获取用户积分信息
+     * @deprecated 此接口返回user_score表的混合数据，已废弃。请使用 /user/quiz/stats/{userId} 或 /user/match3/stats/{userId}
+     */
+    @Deprecated
     @GetMapping("/user/score/{userId}")
     public ResponseEntity<Map<String, Object>> getUserScore(@PathVariable Integer userId) {
         try {
@@ -282,8 +287,44 @@ public class GameController {
     }
 
     /**
-     * 获取积分排行榜（按累计总积分）
+     * 获取用户答题游戏统计（只统计game_mode=1）
      */
+    @GetMapping("/user/quiz/stats/{userId}")
+    public ResponseEntity<Map<String, Object>> getQuizStats(@PathVariable Integer userId) {
+        try {
+            Map<String, Object> stats = scoreService.getQuizStats(userId);
+            stats.put("success", true);
+            return ResponseEntity.ok(stats);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "获取答题统计失败: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    /**
+     * 获取用户消消乐游戏统计（只统计game_mode=2）
+     */
+    @GetMapping("/user/match3/stats/{userId}")
+    public ResponseEntity<Map<String, Object>> getMatch3Stats(@PathVariable Integer userId) {
+        try {
+            Map<String, Object> stats = scoreService.getMatch3Stats(userId);
+            stats.put("success", true);
+            return ResponseEntity.ok(stats);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "获取消消乐统计失败: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    /**
+     * 获取积分排行榜（按累计总积分）
+     * @deprecated 此接口使用user_score表的混合数据，已废弃。请使用 /game/quiz/leaderboard 或 /game/match3/leaderboard
+     */
+    @Deprecated
     @GetMapping("/user/score/leaderboard/total")
     public ResponseEntity<List<UserScore>> getTotalScoreLeaderboard(
             @RequestParam(defaultValue = "10") int limit) {
@@ -293,7 +334,9 @@ public class GameController {
 
     /**
      * 获取积分排行榜（按单局最高分）
+     * @deprecated 此接口使用user_score表的混合数据，已废弃。请使用 /game/quiz/leaderboard 或 /game/match3/leaderboard
      */
+    @Deprecated
     @GetMapping("/user/score/leaderboard/highest")
     public ResponseEntity<List<UserScore>> getHighestScoreLeaderboard(
             @RequestParam(defaultValue = "10") int limit) {

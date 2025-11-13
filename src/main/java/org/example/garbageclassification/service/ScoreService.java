@@ -64,15 +64,15 @@ public class ScoreService {
         record.setTotalCount(totalCount);
         record.setDifficulty(difficulty);
         record.setTimeUsed(timeUsed);
+        record.setGameMode(1); // 设置为答题游戏模式
         if (userId != null) {
             record.setUserId(userId);
         }
         GameRecord savedRecord = gameRecordRepository.save(record);
 
-        // 更新用户积分
+        // ✅ 不再更新user_score表，只保存到game_record表
         if (userId != null) {
-            userScoreService.addScore(userId, score, correctCount, totalCount, score);
-            System.out.println("✅ 已更新用户 " + userId + " 的积分信息");
+            System.out.println("✅ 答题游戏：已保存游戏记录，用户 " + userId + "，分数: " + score);
         }
 
         return savedRecord;
@@ -105,16 +105,9 @@ public class ScoreService {
         // 保存游戏记录
         GameRecord savedRecord = gameRecordRepository.save(record);
         
-        // 更新用户积分
+        // ✅ 不再更新user_score表，只保存到game_record表
         if (record.getUserId() != null) {
-            userScoreService.addScore(
-                record.getUserId(), 
-                record.getScore(), 
-                0,  // 消消乐没有正确题数
-                0,  // 消消乐没有总题数
-                record.getScore()  // 消消乐的分数就是奖励分数
-            );
-            System.out.println("✅ 消消乐：已保存游戏记录并更新用户 " + record.getUserId() + " 的积分，分数: " + record.getScore());
+            System.out.println("✅ 消消乐：已保存游戏记录，用户 " + record.getUserId() + "，分数: " + record.getScore());
         }
         
         return savedRecord;
@@ -146,5 +139,67 @@ public class ScoreService {
      */
     public List<GameRecord> getTodayBestScores() {
         return gameRecordRepository.findTodayBestScores();
+    }
+
+    /**
+     * 获取用户答题游戏统计（只统计game_mode=1的记录）
+     */
+    public java.util.Map<String, Object> getQuizStats(Integer userId) {
+        java.util.Map<String, Object> stats = new java.util.HashMap<>();
+        
+        // 获取所有答题游戏记录
+        List<GameRecord> quizRecords = gameRecordRepository.findByUserIdAndGameMode(userId, 1);
+        
+        // 统计数据
+        int totalGames = quizRecords.size();
+        int totalScore = 0;
+        int totalCorrect = 0;
+        int totalQuestions = 0;
+        Integer highestScore = gameRecordRepository.findMaxScoreByUserIdAndGameMode(userId, 1);
+        
+        for (GameRecord record : quizRecords) {
+            totalScore += (record.getScore() != null ? record.getScore() : 0);
+            totalCorrect += (record.getCorrectCount() != null ? record.getCorrectCount() : 0);
+            totalQuestions += (record.getTotalCount() != null ? record.getTotalCount() : 0);
+        }
+        
+        // 计算正确率
+        double accuracy = totalQuestions > 0 ? (totalCorrect * 100.0 / totalQuestions) : 0.0;
+        
+        stats.put("totalScore", totalScore);
+        stats.put("totalGames", totalGames);
+        stats.put("totalCorrect", totalCorrect);
+        stats.put("totalQuestions", totalQuestions);
+        stats.put("highestScore", highestScore != null ? highestScore : 0);
+        stats.put("accuracy", String.format("%.2f%%", accuracy));
+        stats.put("currentScore", totalScore); // 答题游戏中，当前积分等于累计积分
+        
+        return stats;
+    }
+
+    /**
+     * 获取用户消消乐游戏统计（只统计game_mode=2的记录）
+     */
+    public java.util.Map<String, Object> getMatch3Stats(Integer userId) {
+        java.util.Map<String, Object> stats = new java.util.HashMap<>();
+        
+        // 获取所有消消乐游戏记录
+        List<GameRecord> match3Records = gameRecordRepository.findByUserIdAndGameMode(userId, 2);
+        
+        // 统计数据
+        int totalGames = match3Records.size();
+        int totalScore = 0;
+        Integer highestScore = gameRecordRepository.findMaxScoreByUserIdAndGameMode(userId, 2);
+        
+        for (GameRecord record : match3Records) {
+            totalScore += (record.getScore() != null ? record.getScore() : 0);
+        }
+        
+        stats.put("totalScore", totalScore);
+        stats.put("totalGames", totalGames);
+        stats.put("highestScore", highestScore != null ? highestScore : 0);
+        stats.put("currentScore", totalScore); // 消消乐中，当前积分等于累计积分
+        
+        return stats;
     }
 }
