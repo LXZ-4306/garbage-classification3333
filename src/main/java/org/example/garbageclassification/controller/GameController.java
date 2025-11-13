@@ -302,6 +302,16 @@ public class GameController {
     }
 
     /**
+     * 获取答题游戏排行榜（只显示游戏模式为1的记录）
+     */
+    @GetMapping("/game/quiz/leaderboard")
+    public ResponseEntity<List<GameRecord>> getQuizLeaderboard(
+            @RequestParam(defaultValue = "100") int limit) {
+        List<GameRecord> leaderboard = scoreService.getQuizLeaderboard(limit);
+        return ResponseEntity.ok(leaderboard);
+    }
+
+    /**
      * 获取今日最佳成绩
      */
     @GetMapping("/game/today-best")

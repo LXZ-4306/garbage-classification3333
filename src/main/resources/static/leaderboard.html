@@ -242,39 +242,33 @@
         const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
             ? 'http://localhost:8081/api'
             : `${window.location.protocol}//${window.location.host}/api`;
-        let currentType = 'total';
-        let currentUserId = null;
+        let currentUsername = null;
         let autoRefreshInterval = null;
         let autoRefreshEnabled = true;
         
-        // 获取当前用户ID
-        function getCurrentUserId() {
+        // 获取当前用户名
+        function getCurrentUsername() {
+            const username = localStorage.getItem('username');
+            if (username) {
+                return username;
+            }
             const userInfo = localStorage.getItem('userInfo');
             if (userInfo) {
-                const user = JSON.parse(userInfo);
-                return user.userId;
+                try {
+                    const user = JSON.parse(userInfo);
+                    return user.username;
+                } catch (e) {
+                    console.error('解析用户信息失败:', e);
+                }
             }
             return null;
         }
         
         // 页面加载时初始化
         document.addEventListener('DOMContentLoaded', function() {
-            currentUserId = getCurrentUserId();
+            currentUsername = getCurrentUsername();
             
-            // 绑定标签页切换事件
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.addEventListener('click', function() {
-                    // 移除所有active类
-                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                    // 添加active类到当前标签
-                    this.classList.add('active');
-                    // 更新类型并重新加载
-                    currentType = this.dataset.type;
-                    loadLeaderboard();
-                });
-            });
-            
-            // 初始加载
+            // 初始加载答题排行榜
             loadLeaderboard();
             
             // 开启自动刷新（每5秒刷新一次）
@@ -327,12 +321,8 @@
             tbody.innerHTML = '';
             
             try {
-                let url;
-                if (currentType === 'total') {
-                    url = `${API_BASE_URL}/user/score/leaderboard/total?limit=50`;
-                } else {
-                    url = `${API_BASE_URL}/user/score/leaderboard/highest?limit=50`;
-                }
+                // 使用答题游戏专用的排行榜接口（只显示 game_mode = 1 的记录）
+                const url = `${API_BASE_URL}/game/quiz/leaderboard?limit=100`;
                 
                 const response = await fetch(url);
                 
@@ -353,11 +343,11 @@
                 table.style.display = 'table';
                 
                 // 填充数据
-                data.forEach((user, index) => {
+                data.forEach((record, index) => {
                     const tr = document.createElement('tr');
                     
-                    // 判断是否是当前用户
-                    if (currentUserId && user.userId === currentUserId) {
+                    // 判断是否是当前用户（通过用户名比较）
+                    if (currentUsername && record.playerName === currentUsername) {
                         tr.classList.add('current-user');
                     }
                     
@@ -381,28 +371,24 @@
                     // 玩家信息
                     const userCell = document.createElement('td');
                     userCell.innerHTML = `<div class="user-info">
-                        <span class="user-name">${user.playerName || '玩家' + user.userId}</span>
+                        <span class="user-name">${record.playerName || '玩家' + record.userId}</span>
                     </div>`;
                     
-                    // 积分
+                    // 积分（答题模式的分数）
                     const scoreCell = document.createElement('td');
                     scoreCell.className = 'score';
-                    if (currentType === 'total') {
-                        scoreCell.textContent = user.totalScore || 0;
-                    } else {
-                        scoreCell.textContent = user.highestScore || 0;
-                    }
+                    scoreCell.textContent = record.score || 0;
                     
-                    // 游戏次数
+                    // 游戏次数（这里显示为1，因为是单局记录）
                     const gamesCell = document.createElement('td');
                     gamesCell.className = 'stats';
-                    gamesCell.textContent = user.totalGames || 0;
+                    gamesCell.textContent = '1';
                     
                     // 正确率
                     const accuracyCell = document.createElement('td');
                     accuracyCell.className = 'stats';
-                    const accuracy = user.totalQuestions > 0 
-                        ? ((user.totalCorrect || 0) / user.totalQuestions * 100).toFixed(1) 
+                    const accuracy = record.totalCount > 0 
+                        ? ((record.correctCount || 0) / record.totalCount * 100).toFixed(1) 
                         : 0;
                     accuracyCell.textContent = accuracy + '%';
                     

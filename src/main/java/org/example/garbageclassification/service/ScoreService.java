@@ -128,6 +128,13 @@ public class ScoreService {
     }
 
     /**
+     * 获取答题游戏排行榜（只显示游戏模式为1的记录）
+     */
+    public List<GameRecord> getQuizLeaderboard(int limit) {
+        return gameRecordRepository.findTopScoresByGameMode(1, limit);
+    }
+
+    /**
      * 获取玩家历史记录
      */
     public List<GameRecord> getPlayerHistory(String playerName) {
