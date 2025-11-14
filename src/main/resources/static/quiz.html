@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>垃圾分类游戏</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .question-card {
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .question-card.selected {
+            border-color: #2196F3;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+        }
+        .question-card.correct {
+            border-color: #4CAF50;
+            background: #f1f8e9;
+        }
+        .question-card.wrong {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+        .question-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .answer-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .answer-btn {
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            min-width: 100px;
+            flex: 1;
+            min-width: 120px;
+        }
+        .answer-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .answer-btn.selected {
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 2px #2196F3;
+            transform: scale(1.05);
+        }
+        .answer-btn.recyclable { background: #4CAF50; }
+        .answer-btn.hazardous { background: #f44336; }
+        .answer-btn.kitchen { background: #ff9800; }
+        .answer-btn.other { background: #9e9e9e; }
+
+        .submit-section {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        .submit-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .submit-btn:hover {
+            background: #1976D2;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            display: none;
+        }
+        .result-section.show {
+            display: block;
+        }
+        .result-header {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .score-info {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        .score-item {
+            text-align: center;
+        }
+        .score-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .score-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .feedback.correct {
+            background: #4CAF50;
+            color: white;
+        }
+        .feedback.wrong {
+            background: #f44336;
+            color: white;
+        }
+
+        .restart-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        .restart-btn:hover {
+            background: #f5f5f5;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .score-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .score-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .refresh-score-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .refresh-score-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(180deg);
+        }
+        .score-panel-content {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .score-panel-item {
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+        }
+        .score-panel-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        .score-panel-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .user-bar {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .user-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+        }
+        .user-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .btn-link {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        .btn-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .btn-link-secondary {
+            background: #9e9e9e;
+        }
+        .btn-link-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .login-prompt {
+            text-align: center;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #856404;
+            font-size: 14px;
+        }
+        .login-prompt a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .login-prompt a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<script>
+// 强制未注册用户先进入注册页面
+(function() {
+    try {
+        const userInfo = localStorage.getItem('userInfo');
+        if (!userInfo) {
+            // 使用 replace 避免产生返回历史导致可以回退
+            window.location.replace('register.html');
+            return; // 阻止后续脚本执行
+        }
+    } catch (e) {
+        window.location.replace('register.html');
+        return;
+    }
+})();
+</script>
+<div class="container">
+    <!-- 用户信息栏 -->
+    <div class="user-bar" id="userBar">
+        <div class="user-info" id="userInfoSection">
+            <!-- 动态填充 -->
+        </div>
+        <div class="user-actions" id="userActionsSection">
+            <!-- 动态填充 -->
+        </div>
+    </div>
+
+    <h1>🗑️ 垃圾分类测试</h1>
+    <div class="subtitle">选择你认为正确的分类，全部完成后点击提交按钮</div>
+
+    <!-- 游戏导航 -->
+    <div style="text-align: center; margin-bottom: 20px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+        <a href="index.html" style="display: inline-block; background: linear-gradient(135deg, #FFC107 0%, #FF9800 100%); color: white; padding: 12px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 10px rgba(255, 152, 0, 0.3); transition: all 0.3s;">
+            🎮 游戏中心
+        </a>
+        <a href="match3.html" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3); transition: all 0.3s;">
+            🎯 垃圾分类消消乐
+        </a>
+    </div>
+
+    <!-- 积分显示区域 -->
+    <div class="score-panel" id="scorePanel" style="display: none;">
+        <div class="score-panel-header">
+            <span>📊 我的积分</span>
+            <button class="refresh-score-btn" onclick="loadUserScore()" title="刷新积分">🔄</button>
+        </div>
+        <div class="score-panel-content">
+            <div class="score-panel-item">
+                <div class="score-panel-label">累计积分</div>
+                <div class="score-panel-value" id="userTotalScore">0</div>
+            </div>
+            <div class="score-panel-item">
+                <div class="score-panel-label">当前积分</div>
+                <div class="score-panel-value" id="userCurrentScore">0</div>
+            </div>
+            <div class="score-panel-item">
+                <div class="score-panel-label">游戏次数</div>
+                <div class="score-panel-value" id="userTotalGames">0</div>
+            </div>
+            <div class="score-panel-item">
+                <div class="score-panel-label">单局最高</div>
+                <div class="score-panel-value" id="userHighestScore">0</div>
+            </div>
+            <div class="score-panel-item">
+                <div class="score-panel-label">正确率</div>
+                <div class="score-panel-value" id="userAccuracy">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameArea">
+        <div class="loading">正在加载题目...</div>
+    </div>
+
+    <div class="submit-section" id="submitSection" style="display: none;">
+        <button class="submit-btn" id="submitButton" onclick="submitAllAnswers()" disabled>还有 5 题未选择</button>
+        <p style="margin-top: 10px; color: #666; font-size: 14px;">请确保所有题目都已选择</p>
+    </div>
+
+    <div class="result-section" id="resultSection">
+        <div class="result-header">答题结果</div>
+        <div class="score-info">
+            <div class="score-item">
+                <div class="score-value" id="totalScore">0</div>
+                <div class="score-label">总积分</div>
+            </div>
+            <div class="score-item">
+                <div class="score-value" id="correctCount">0</div>
+                <div class="score-label">正确数</div>
+            </div>
+            <div class="score-item">
+                <div class="score-value" id="totalCount">0</div>
+                <div class="score-label">总题数</div>
+            </div>
+            <div class="score-item">
+                <div class="score-value" id="accuracy">0%</div>
+                <div class="score-label">正确率</div>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="restart-btn" onclick="restartGame()">再来一局</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 自动检测API地址：如果是本地开发使用localhost，否则使用当前域名
+    const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+        ? 'http://localhost:8081/api'
+        : `${window.location.protocol}//${window.location.host}/api`;
+    let questions = [];
+    let userAnswers = {};
+    let gameStartTime = null;
+    let userId = 1;
+    let playerName = "玩家1";
+    let currentUser = null;
+
+    // 页面加载时初始化
+    window.onload = function() {
+        initUser();
+        getRandomQuestions();
+        loadUserScore();
+    };
+
+    // 初始化用户信息
+    function initUser() {
+        const userInfoStr = localStorage.getItem('userInfo');
+        if (userInfoStr) {
+            try {
+                currentUser = JSON.parse(userInfoStr);
+                userId = currentUser.userId;
+                playerName = currentUser.nickname || currentUser.username || `玩家${userId}`;
+                updateUserBar(true);
+            } catch (e) {
+                console.error('解析用户信息失败:', e);
+                updateUserBar(false);
+            }
+        } else {
+            updateUserBar(false);
+        }
+    }
+
+    // 更新用户信息栏
+    function updateUserBar(isLoggedIn) {
+        const userInfoSection = document.getElementById('userInfoSection');
+        const userActionsSection = document.getElementById('userActionsSection');
+        
+        if (isLoggedIn && currentUser) {
+            userInfoSection.innerHTML = `
+                <span class="user-name">👤 ${currentUser.nickname || currentUser.username}</span>
+            `;
+            userActionsSection.innerHTML = `
+                <a href="leaderboard.html" class="btn-link btn-link-small">🏆 排行榜</a>
+                <button class="btn-link btn-link-secondary btn-link-small" onclick="logout()">退出登录</button>
+            `;
+        } else {
+            userInfoSection.innerHTML = `
+                <span style="color: #666;">未登录</span>
+            `;
+            userActionsSection.innerHTML = `
+                <a href="login.html" class="btn-link btn-link-small">登录</a>
+                <a href="register.html" class="btn-link btn-link-small">注册</a>
+                <a href="leaderboard.html" class="btn-link btn-link-secondary btn-link-small">🏆 排行榜</a>
+            `;
+            
+            // 显示登录提示
+            const loginPrompt = document.querySelector('.login-prompt');
+            if (!loginPrompt) {
+                const container = document.querySelector('.container');
+                const prompt = document.createElement('div');
+                prompt.className = 'login-prompt';
+                prompt.innerHTML = '💡 提示：<a href="register.html">注册账号</a>后可参与积分排名，查看自己的成绩！';
+                container.insertBefore(prompt, container.querySelector('h1'));
+            }
+        }
+    }
+
+    // 退出登录（清理后强制跳转到注册页）
+    function logout() {
+        if (confirm('确定要退出登录吗？')) {
+            localStorage.removeItem('userInfo');
+            localStorage.removeItem('userScore');
+            currentUser = null;
+            userId = 1;
+            playerName = "玩家1";
+            // 立即跳转，避免在未登录状态继续留在游戏页面
+            window.location.replace('register.html');
+        }
+    }
+
+    // 加载用户积分（只统计答题游戏的数据）
+    async function loadUserScore() {
+        if (!userId || userId === 1) {
+            // 未登录或默认用户，隐藏积分面板
+            const scorePanel = document.getElementById('scorePanel');
+            if (scorePanel) {
+                scorePanel.style.display = 'none';
+            }
+            return;
+        }
+        
+        try {
+            // 使用新的答题游戏统计API（只统计game_mode=1的记录）
+            // 添加时间戳参数防止浏览器缓存
+            const timestamp = new Date().getTime();
+            const response = await fetch(`${API_BASE_URL}/user/quiz/stats/${userId}?t=${timestamp}`, {
+                cache: 'no-cache',  // 禁用缓存
+                headers: {
+                    'Cache-Control': 'no-cache',
+                    'Pragma': 'no-cache'
+                }
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                document.getElementById('userTotalScore').textContent = data.totalScore || 0;
+                document.getElementById('userCurrentScore').textContent = data.currentScore || 0;
+                document.getElementById('userTotalGames').textContent = data.totalGames || 0;
+                document.getElementById('userHighestScore').textContent = data.highestScore || 0;
+                document.getElementById('userAccuracy').textContent = data.accuracy || '0.00%';
+                document.getElementById('scorePanel').style.display = 'block';
+                
+                console.log('✅ 积分已更新:', data);
+            }
+        } catch (error) {
+            console.error('加载积分失败:', error);
+            const scorePanel = document.getElementById('scorePanel');
+            if (scorePanel) {
+                scorePanel.style.display = 'none';
+            }
+        }
+    }
+
+    async function getRandomQuestions() {
+        try {
+            // 重置所有状态
+            questions = [];
+            userAnswers = {};
+            gameStartTime = Date.now();
+
+            // 重置提交按钮状态
+            const submitBtn = document.getElementById('submitButton') || document.querySelector('.submit-btn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = '还有 5 题未选择';
+                submitBtn.style.cursor = 'not-allowed';
+            }
+
+            // 隐藏结果区域
+            const resultSection = document.getElementById('resultSection');
+            if (resultSection) {
+                resultSection.classList.remove('show');
+            }
+
+            document.getElementById('gameArea').innerHTML = '<div class="loading">正在加载题目...</div>';
+            const response = await fetch(`${API_BASE_URL}/questions/random?count=5`);
+
+            if (!response.ok) {
+                throw new Error(`获取题目失败: HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            questions = data;
+            gameStartTime = Date.now();
+            displayQuestions(data);
+            document.getElementById('submitSection').style.display = 'block';
+
+            // 确保按钮状态正确
+            setTimeout(() => {
+                const btn = document.getElementById('submitButton') || document.querySelector('.submit-btn');
+                if (btn) {
+                    if (userAnswers && Object.keys(userAnswers).length === 0) {
+                        btn.disabled = true;
+                        btn.textContent = '还有 5 题未选择';
+                        btn.style.cursor = 'not-allowed';
+                    } else {
+                        checkAllAnswered();
+                    }
+                }
+            }, 100);
+        } catch (error) {
+            console.error('获取问题失败:', error);
+            document.getElementById('gameArea').innerHTML =
+                '<div class="loading" style="color: red;">获取题目失败，请刷新页面重试</div>';
+
+            // 重置按钮状态
+            const submitBtn = document.querySelector('.submit-btn');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '重试';
+            }
+        }
+    }
+
+    function displayQuestions(questions) {
+        const gameArea = document.getElementById('gameArea');
+        let html = '';
+
+        // 重置用户答案（新题目）
+        userAnswers = {};
+
+        questions.forEach((question, index) => {
+            const questionId = question.itemId;
+            const questionName = question.itemName;
+            const correctCategory = question.categoryName;
+
+            html += `
+                <div class="question-card" id="question-${questionId}" data-question-id="${questionId}">
+                    <div class="question-header">
+                        🗑️ 问题 ${index + 1}: <span style="color: #e91e63; font-size: 20px;">${questionName}</span> 属于什么垃圾？
+                    </div>
+                    <div class="answer-buttons">
+                        <button class="answer-btn recyclable" 
+                                onclick="selectAnswer(${questionId}, '可回收垃圾', '${correctCategory}')"
+                                data-answer="可回收垃圾">可回收</button>
+                        <button class="answer-btn hazardous" 
+                                onclick="selectAnswer(${questionId}, '有害垃圾', '${correctCategory}')"
+                                data-answer="有害垃圾">有害</button>
+                        <button class="answer-btn kitchen" 
+                                onclick="selectAnswer(${questionId}, '厨余垃圾', '${correctCategory}')"
+                                data-answer="厨余垃圾">厨余</button>
+                        <button class="answer-btn other" 
+                                onclick="selectAnswer(${questionId}, '其他垃圾', '${correctCategory}')"
+                                data-answer="其他垃圾">其他</button>
+                    </div>
+                    <div id="feedback-${questionId}"></div>
+                </div>
+            `;
+        });
+
+        gameArea.innerHTML = html;
+    }
+
+    function selectAnswer(questionId, userAnswer, correctAnswer) {
+        // 保存用户答案
+        userAnswers[questionId] = {
+            userAnswer: userAnswer,
+            correctAnswer: correctAnswer,
+            questionId: questionId
+        };
+
+        // 更新按钮样式
+        const questionCard = document.getElementById(`question-${questionId}`);
+        const buttons = questionCard.querySelectorAll('.answer-btn');
+        buttons.forEach(btn => {
+            btn.classList.remove('selected');
+            if (btn.dataset.answer === userAnswer) {
+                btn.classList.add('selected');
+            }
+        });
+        questionCard.classList.add('selected');
+
+        // 检查是否所有题目都已选择
+        checkAllAnswered();
+    }
+
+    function checkAllAnswered() {
+        const submitBtn = document.getElementById('submitButton') || document.querySelector('.submit-btn');
+        if (!submitBtn) return;
+
+        // 如果按钮显示"提交中..."或"已提交"，不要改变状态
+        const currentText = submitBtn.textContent.trim();
+        if (currentText === '提交中...' || currentText === '已提交') {
+            return;
+        }
+
+        const allAnswered = questions.every(q => userAnswers[q.itemId]);
+        if (allAnswered && questions.length > 0) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '提交答案';
+        } else {
+            const unansweredCount = questions.filter(q => !userAnswers[q.itemId]).length;
+            submitBtn.disabled = true;
+            submitBtn.textContent = unansweredCount > 0 ? `还有 ${unansweredCount} 题未选择` : '还有 5 题未选择';
+        }
+    }
+
+    async function submitAllAnswers() {
+        const submitBtn = document.getElementById('submitButton') || document.querySelector('.submit-btn');
+        if (!submitBtn) {
+            console.error('提交按钮不存在');
+            return;
+        }
+
+        // 防止重复提交
+        const currentText = submitBtn.textContent.trim();
+        if (submitBtn.disabled && (currentText === '提交中...' || currentText === '已提交')) {
+            console.log('正在提交中，请稍候...');
+            return;
+        }
+
+        // 验证是否所有题目都已选择
+        const allAnswered = questions.length > 0 && questions.every(q => userAnswers[q.itemId]);
+        if (!allAnswered) {
+            alert('请先完成所有题目的选择！');
+            checkAllAnswered();
+            return;
+        }
+
+        // 设置提交状态
+        submitBtn.disabled = true;
+        submitBtn.textContent = '提交中...';
+        submitBtn.style.cursor = 'not-allowed';
+
+        // 计算用时（秒）
+        const timeUsed = Math.floor((Date.now() - gameStartTime) / 1000);
+
+        try {
+            // 检查是否登录
+            if (!currentUser || userId === 1) {
+                if (confirm('您还未登录，提交的分数将不会记录。是否前往登录？')) {
+                    window.location.href = 'login.html';
+                }
+                // 即使未登录也允许提交（但不记录积分）
+                userId = 1;
+                playerName = "游客";
+            }
+            
+            // 批量提交答案并获取结果
+            const response = await fetch(`${API_BASE_URL}/game/submit-batch`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    userId: userId,
+                    playerName: playerName,
+                    answers: Object.values(userAnswers).map(answer => ({
+                        questionId: answer.questionId,
+                        userAnswer: answer.userAnswer,
+                        correctAnswer: answer.correctAnswer,
+                        difficulty: questions.find(q => q.itemId === answer.questionId)?.difficultyLevel || 1,
+                        timeUsed: Math.floor(timeUsed / questions.length) // 平均每题用时
+                    })),
+                    totalTimeUsed: timeUsed
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP错误! 状态码: ${response.status}`);
+            }
+
+            const result = await response.json();
+
+            if (result.success) {
+                displayResults(result);
+                
+                // 🔄 重新加载用户积分统计（从答题游戏专属API获取最新数据）
+                await loadUserScore();
+                
+                // 提交成功后隐藏提交按钮（因为会显示结果区域）
+            } else {
+                alert('提交失败: ' + (result.message || '未知错误'));
+                // 恢复按钮状态，允许重试
+                submitBtn.disabled = false;
+                submitBtn.textContent = '提交答案';
+                submitBtn.style.cursor = 'pointer';
+            }
+        } catch (error) {
+            console.error('提交失败:', error);
+            console.error('错误详情:', error);
+            alert('提交失败: ' + (error.message || '网络错误，请检查连接后重试'));
+            // 恢复按钮状态，允许重试
+            const submitBtn = document.getElementById('submitButton') || document.querySelector('.submit-btn');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '提交答案';
+                submitBtn.style.cursor = 'pointer';
+            }
+        }
+    }
+
+    function displayResults(result) {
+        // 确保提交按钮状态正确
+        const submitBtn = document.getElementById('submitButton') || document.querySelector('.submit-btn');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = '已提交';
+            submitBtn.style.cursor = 'not-allowed';
+        }
+
+        // 显示每题的反馈
+        if (result.questionResults && result.questionResults.length > 0) {
+            result.questionResults.forEach((qResult, index) => {
+                const questionId = qResult.questionId;
+                const questionCard = document.getElementById(`question-${questionId}`);
+                const feedbackDiv = document.getElementById(`feedback-${questionId}`);
+
+                if (questionCard && feedbackDiv) {
+                    questionCard.classList.remove('selected');
+                    if (qResult.correct) {
+                        questionCard.classList.add('correct');
+                        feedbackDiv.innerHTML = `<div class="feedback correct">✅ 回答正确！获得 ${qResult.score} 分</div>`;
+                    } else {
+                        questionCard.classList.add('wrong');
+                        feedbackDiv.innerHTML = `<div class="feedback wrong">❌ 回答错误！正确答案是：${qResult.correctAnswer}，你选择了：${qResult.userAnswer}</div>`;
+                    }
+                }
+            });
+        }
+
+        // 显示总分和统计
+        if (document.getElementById('totalScore')) {
+            document.getElementById('totalScore').textContent = result.totalScore || 0;
+        }
+        if (document.getElementById('correctCount')) {
+            document.getElementById('correctCount').textContent = result.correctCount || 0;
+        }
+        if (document.getElementById('totalCount')) {
+            document.getElementById('totalCount').textContent = result.totalCount || 0;
+        }
+        if (document.getElementById('accuracy')) {
+            document.getElementById('accuracy').textContent = (result.accuracy || '0') + '%';
+        }
+
+        // 显示结果区域
+        document.getElementById('resultSection').classList.add('show');
+        document.getElementById('submitSection').style.display = 'none';
+
+        // 滚动到结果区域
+        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function restartGame() {
+        // 完全重置所有状态
+        questions = [];
+        userAnswers = {};
+        gameStartTime = null;
+
+        // 清除所有反馈
+        const feedbackDivs = document.querySelectorAll('[id^="feedback-"]');
+        feedbackDivs.forEach(div => div.innerHTML = '');
+
+        // 清除所有题目卡片的样式
+        const questionCards = document.querySelectorAll('.question-card');
+        questionCards.forEach(card => {
+            card.classList.remove('selected', 'correct', 'wrong');
+        });
+
+        // 重置提交按钮状态
+        const submitBtn = document.getElementById('submitButton') || document.querySelector('.submit-btn');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = '还有 5 题未选择';
+            submitBtn.style.display = 'inline-block';
+            submitBtn.style.cursor = 'not-allowed';
+        }
+
+        // 隐藏结果
+        const resultSection = document.getElementById('resultSection');
+        if (resultSection) {
+            resultSection.classList.remove('show');
+        }
+        const submitSection = document.getElementById('submitSection');
+        if (submitSection) {
+            submitSection.style.display = 'none';
+        }
+
+        // 重新获取题目
+        getRandomQuestions();
+        
+        // 🔄 刷新积分显示（获取最新数据）
+        loadUserScore();
+    }
+</script>
+</body>
+</html>
