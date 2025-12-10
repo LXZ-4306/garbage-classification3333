@@ -58,7 +58,7 @@ public interface GameRecordRepository extends JpaRepository<GameRecord, Integer>
                    "WHERE game_mode = 1 AND user_id IS NOT NULL AND total_count > 0 " +
                    "GROUP BY user_id, player_name " +
                    "HAVING total_questions > 0 " +
-                   "ORDER BY (total_correct / total_questions) DESC, total_score DESC " +
+                   "ORDER BY (SUM(correct_count) * 1.0 / NULLIF(SUM(total_count), 0)) DESC, total_score DESC " +
                    "LIMIT ?1", nativeQuery = true)
     List<Object[]> findQuizLeaderboardByAccuracy(int limit);
 
